@@ -372,6 +372,18 @@ const MediaItem = memo(({ item, mediaIndex = 0, totalMedia = 1, allMedia = [], o
       </a>
     );
   }
+
+  if (item.type === 'unavailable') {
+    return (
+      <div className="flex max-w-sm items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-900 dark:bg-amber-950/30">
+        <File className="h-5 w-5 shrink-0 text-amber-700 dark:text-amber-300" />
+        <div className="min-w-0">
+          <div className="truncate text-sm font-medium text-gray-900 dark:text-slate-100">{item.title}</div>
+          <div className="text-xs text-gray-600 dark:text-slate-300">{item.detail}</div>
+        </div>
+      </div>
+    );
+  }
   
   return null;
 });

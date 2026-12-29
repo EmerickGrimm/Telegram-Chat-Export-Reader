@@ -1,43 +1,35 @@
-Parser overview
-===============
+# Parser overview
 
 Location: `src/utils/parser.js`
 
-Purpose
-- Convert Telegram HTML export message nodes into structured message objects used by the React UI.
+The app supports HTML chat exports, chat JSON exports, and Telegram account JSON exports.
 
-Message object shape
-- `id` (string): DOM id for the message (e.g., `message12345`).
-- `type` (string): `message` | `service`.
-- `from` (string): sender name.
-- `time` (string): message timestamp text.
-- `text` (string): plain-text content.
-- `formattedHTML` (string): innerHTML of the message text element after converting spoilers and other inline markup.
-- `replyTo` (object|null): information about a reply/quote. Possible fields:
-  - `text` (string): raw reply preview text (default fallback).
-  - `isAnotherChat` (boolean): true when the reply references another chat.
-  - `messageId` (number|null): referenced message id (if link points to a message in the same export).
-  - `quotedMessage` (object|null): full message object (when available) — populated post-parse by the app to enable preview rendering of quoted messages.
-- `media` (array): array of media objects parsed from the message. Each media item has a `type` and type-specific fields:
-  - `photo`: `{ type: 'photo', url, thumb }`
-  - `video`: `{ type: 'video', url, thumb, duration }`
-  - `round_video`: `{ type: 'round_video', url, thumb, duration }` (plays inline in chat)
-  - `gif`: `{ type: 'gif', url, thumb }`
-  - `animation`: `{ type: 'animation', url }`
-  - `sticker` / `animated_sticker` — sticker variants
-  - `voice`: `{ type: 'voice', url, duration }` — voice notes
-  - `file`: `{ type: 'file', url, title, size }`
-  - `location`, `contact`, `call` — other metadata types
+## JSON chat parsing
 
-File resolution
-- The parser uses `src/utils/fileHandler.js` (helper) to find actual files in the selected folder by converting relative paths from the export into file lookups.
+`parseJsonExport(data, files, onProgress)` converts the export’s `messages` array into the normalized message objects consumed by `MessageItem` and `MessageList`. It parses messages in batches and can report batch progress. A malformed message becomes a visible placeholder so one bad record does not discard the rest of the conversation.
 
-Quoted messages
-- After parsing all messages the app performs a post-processing step to link replies with the actual quoted message when `messageId` is present and the referenced message exists in the parsed list. The full quoted message is attached under `replyTo.quotedMessage` for rendering in the UI.
+The normalized message model includes:
 
-Extending the parser
-- To add additional media types, update the detection logic near the top of `parseMessage` to query the message node for the relevant selectors and normalize the returned object shape.
+- `id`, `type`, `from`, `time`, `text`, and `formattedHTML`
+- `replyTo`, with `quotedMessage` linked after parsing when the referenced message is present
+- `media`, including file-unavailable placeholders when an exported path cannot be resolved
+- `reactions`, `notices`, `forwardedFrom`, and `editedTime`
 
-Debugging tips
-- When files are missing check the browser console for 404 or missing-file logs originating from `fileHandler` lookups.
-- For parsing issues, open `messages.html` in the browser and inspect the DOM structure to align selectors used by the parser.
+## Account parsing
+
+`parseAccountExport(data, files)` builds the account index and resolves local profile picture and profile music paths. Chat message objects remain in their exported form until a user opens a chat. The selected chat is then passed to `parseJsonExport`, followed by the shared `MessageList` viewer.
+
+Account data is read from the Telegram sections that are present. Partial account exports are supported. The account UI has dedicated views for profile pictures, profile music, contacts, frequent contacts, active and web sessions, other data, chats, and left chats.
+
+## HTML chat parsing
+
+`parseHTML` creates a document for a Telegram HTML export. `parseMessage` extracts text, formatted HTML, replies, service messages, and media references from each `.message` element. `src/utils/fileHandler.js` resolves those references against the selected folder.
+
+## Extending support
+
+When adding an export field:
+
+1. Normalize the field in the relevant parser without changing the original export object.
+2. Render it in the appropriate message or account component.
+3. If the field cannot be fully rendered, expose an explanatory placeholder rather than dropping its message silently.
+4. Preserve local media paths and provide a clear unavailable state if a referenced file is missing.

@@ -2,16 +2,57 @@ import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import MessageItem from './MessageItem';
 import MediaViewer from './MediaViewer';
 
-const ESTIMATED_HEIGHT = 160;
+const DEFAULT_ESTIMATED_HEIGHT = 120;
+// Browsers cap the height of a scrollable element. Keep very large virtual lists
+// below that cap so their final messages remain reachable.
+const VIRTUAL_HEIGHT_BUDGET = 10000000;
 const BUFFER_SIZE = 8;
 const BOTTOM_SPACER = 120;
+const MAX_FENWICK_INDEX = 2147483647;
+
+const updateSparseFenwick = (tree, index, delta) => {
+  for (let cursor = index; cursor <= MAX_FENWICK_INDEX; cursor += cursor & -cursor) {
+    const next = (tree.get(cursor) || 0) + delta;
+    if (Math.abs(next) < 0.0001) tree.delete(cursor);
+    else tree.set(cursor, next);
+  }
+};
+
+const querySparseFenwick = (tree, count) => {
+  let total = 0;
+  for (let cursor = count; cursor > 0; cursor -= cursor & -cursor) total += tree.get(cursor) || 0;
+  return total;
+};
+
+const findIndexAtOffset = (count, target, estimate, heightTree, countTree) => {
+  let index = 0;
+  let prefix = 0;
+  let bit = 1;
+  while (bit * 2 <= count) bit *= 2;
+  for (; bit > 0; bit >>= 1) {
+    const next = index + bit;
+    if (next > count) continue;
+    const measuredCount = countTree.get(next) || 0;
+    const nodeCount = next & -next;
+    const nodeHeight = estimate * (nodeCount - measuredCount) + (heightTree.get(next) || 0);
+    if (prefix + nodeHeight <= target) {
+      index = next;
+      prefix += nodeHeight;
+    }
+  }
+  return index;
+};
 
 const MessageList = ({ messages }) => {
+  const estimatedItemHeight = Math.min(DEFAULT_ESTIMATED_HEIGHT, VIRTUAL_HEIGHT_BUDGET / Math.max(messages.length, 1));
   const containerRef = useRef(null);
   const [scrollTop, setScrollTop] = useState(0);
   const [containerHeight, setContainerHeight] = useState(0);
   const heightsRef = useRef(new Map());
-  const [mountedItems, setMountedItems] = useState(new Set());
+  const measuredHeightTreeRef = useRef(new Map());
+  const measuredCountTreeRef = useRef(new Map());
+  const [heightRevision, setHeightRevision] = useState(0);
+  const didInitialScrollRef = useRef(false);
   // Global media viewer state
   const [globalViewerOpen, setGlobalViewerOpen] = useState(false);
   const [globalIndex, setGlobalIndex] = useState(0);
@@ -73,16 +114,32 @@ const MessageList = ({ messages }) => {
     setScrollTop(nextScrollTop);
   }, []);
 
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || !containerHeight || !messages.length || didInitialScrollRef.current) return;
+    didInitialScrollRef.current = true;
+    const frame = window.requestAnimationFrame(() => {
+      container.scrollTop = container.scrollHeight;
+      handleScroll();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [containerHeight, messages.length, handleScroll]);
+
   const setItemHeight = useCallback((index, height) => {
-    if (height > 0 && heightsRef.current.get(index) !== height) {
+    const previous = heightsRef.current.get(index);
+    if (height > 0 && previous !== height) {
+      updateSparseFenwick(measuredHeightTreeRef.current, index + 1, height - (previous || 0));
+      if (previous == null) updateSparseFenwick(measuredCountTreeRef.current, index + 1, 1);
       heightsRef.current.set(index, height);
-      setMountedItems(new Set(heightsRef.current.keys()));
+      setHeightRevision(revision => revision + 1);
     }
   }, []);
 
-  const getItemHeight = useCallback((index) => {
-    return heightsRef.current.get(index) || ESTIMATED_HEIGHT;
-  }, []);
+  const getPrefixHeight = useCallback((count) => {
+    const measuredCount = querySparseFenwick(measuredCountTreeRef.current, count);
+    const measuredHeight = querySparseFenwick(measuredHeightTreeRef.current, count);
+    return estimatedItemHeight * (count - measuredCount) + measuredHeight;
+  }, [estimatedItemHeight, heightRevision]);
 
   // Calculate visible range
   const getVisibleRange = useCallback(() => {
@@ -90,49 +147,17 @@ const MessageList = ({ messages }) => {
       return { startIndex: 0, endIndex: Math.min(20, messages.length), offsetY: 0 };
     }
 
-    let accumulatedHeight = 0;
-    let startIndex = 0;
-    let endIndex = messages.length;
-    let startOffset = 0;
-
-    // Find start index
-    for (let i = 0; i < messages.length; i++) {
-      const itemHeight = getItemHeight(i);
-      
-      if (accumulatedHeight + itemHeight >= scrollTop) {
-        startIndex = Math.max(0, i - BUFFER_SIZE);
-        break;
-      }
-      accumulatedHeight += itemHeight;
-    }
-
-    // Calculate start offset
-    startOffset = 0;
-    for (let i = 0; i < startIndex; i++) {
-      startOffset += getItemHeight(i);
-    }
-
-    // Find end index
-    accumulatedHeight = startOffset;
-    for (let i = startIndex; i < messages.length; i++) {
-      const itemHeight = getItemHeight(i);
-      accumulatedHeight += itemHeight;
-      
-      if (accumulatedHeight >= scrollTop + containerHeight + (BUFFER_SIZE * ESTIMATED_HEIGHT)) {
-        endIndex = Math.min(messages.length, i + 1);
-        break;
-      }
-    }
-
-    return { startIndex, endIndex, offsetY: startOffset };
-  }, [messages, scrollTop, containerHeight, getItemHeight]);
+    const firstAtOffset = findIndexAtOffset(messages.length, scrollTop, estimatedItemHeight, measuredHeightTreeRef.current, measuredCountTreeRef.current);
+    const startIndex = Math.max(0, Math.min(messages.length - 1, firstAtOffset) - BUFFER_SIZE);
+    const lastAtOffset = findIndexAtOffset(messages.length, scrollTop + containerHeight + BUFFER_SIZE * estimatedItemHeight, estimatedItemHeight, measuredHeightTreeRef.current, measuredCountTreeRef.current);
+    const endIndex = Math.min(messages.length, lastAtOffset + 1);
+    return { startIndex, endIndex, offsetY: getPrefixHeight(startIndex) };
+  }, [messages.length, scrollTop, containerHeight, getPrefixHeight, estimatedItemHeight, heightRevision]);
 
   const { startIndex, endIndex, offsetY } = getVisibleRange();
 
   // Calculate total height
-  const totalHeight = messages.reduce((sum, _, index) => {
-    return sum + getItemHeight(index);
-  }, 0) + BOTTOM_SPACER;
+  const totalHeight = getPrefixHeight(messages.length) + BOTTOM_SPACER;
 
   // Make sure we don't slice beyond array bounds
   const safeStartIndex = Math.max(0, Math.min(startIndex, messages.length - 1));

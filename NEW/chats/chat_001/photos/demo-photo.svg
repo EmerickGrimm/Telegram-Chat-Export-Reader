@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#7dd3fc"/><stop offset="1" stop-color="#dbeafe"/></linearGradient>
+  </defs>
+  <rect width="800" height="520" fill="url(#sky)"/>
+  <circle cx="640" cy="105" r="55" fill="#fde68a"/>
+  <path d="M0 365 190 185l145 140 128-115 337 255v55H0Z" fill="#64748b"/>
+  <path d="m0 410 200-130 155 115 170-150 275 210v65H0Z" fill="#334155"/>
+  <path d="M0 455q175-65 355 0t445-5v70H0Z" fill="#38bdf8"/>
+  <text x="40" y="70" fill="#0f172a" font-family="sans-serif" font-size="26">Demo photo · fictional asset</text>
+</svg>

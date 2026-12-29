@@ -1,0 +1,349 @@
+{
+  "about": "This is a fictional Telegram account export for screenshots and UI examples. All names, IDs, contacts, messages, and sessions are dummy data.",
+  "personal_information": {
+    "user_id": 1000000001,
+    "first_name": "Alex",
+    "last_name": "Example",
+    "phone_number": "+30 000 000 0001",
+    "username": "@demo_telegram",
+    "bio": "Sample account used for screenshots."
+  },
+  "profile_pictures": [
+    {
+      "date": "2026-03-10T12:00:00",
+      "date_unixtime": "1773144000",
+      "photo": "profile_pictures/demo-profile.svg"
+    },
+    {
+      "date": "2025-11-02T09:30:00",
+      "date_unixtime": "1762075800",
+      "photo": "profile_pictures/demo-profile.svg"
+    }
+  ],
+  "stories": [],
+  "profile_music": [
+    {
+      "id": 1,
+      "type": "message",
+      "date": "2026-03-10T12:00:00",
+      "date_unixtime": "1773144000",
+      "file": "profile_music/demo-track.mp3",
+      "file_name": "demo-track.mp3",
+      "file_size": 0,
+      "media_type": "audio_file",
+      "performer": "Demo Artist",
+      "title": "Sample track",
+      "mime_type": "audio/mpeg",
+      "duration_seconds": 95,
+      "text": "",
+      "text_entities": []
+    }
+  ],
+  "contacts": {
+    "about": "Dummy contacts for demonstrating phone formatting and CSV export.",
+    "list": [
+      {
+        "first_name": "Jamie",
+        "last_name": "Example",
+        "phone_number": "0030000000002",
+        "date": "2026-02-01T10:00:00",
+        "date_unixtime": "1769940000"
+      },
+      {
+        "first_name": "Morgan",
+        "last_name": "Sample",
+        "phone_number": "+1 (202) 555-0142",
+        "date": "2026-02-02T11:30:00",
+        "date_unixtime": "1770028200"
+      },
+      {
+        "first_name": "Taylor",
+        "last_name": "Demo",
+        "phone_number": "0000000003",
+        "date": "2026-02-03T14:15:00",
+        "date_unixtime": "1770128100"
+      }
+    ]
+  },
+  "frequent_contacts": {
+    "about": "Dummy ratings demonstrate sorting by rating.",
+    "list": [
+      {
+        "first_name": "Jamie",
+        "last_name": "Example",
+        "phone_number": "0030000000002",
+        "rating": 0.92
+      },
+      {
+        "first_name": "Morgan",
+        "last_name": "Sample",
+        "phone_number": "+1 202 555 0142",
+        "rating": 0.71
+      },
+      {
+        "first_name": "Taylor",
+        "last_name": "Demo",
+        "phone_number": "0000000003",
+        "rating": 0.38
+      }
+    ]
+  },
+  "sessions": {
+    "about": "Fictional active sessions for the account overview.",
+    "list": [
+      {
+        "last_active": "2026-03-10T12:00:00",
+        "last_active_unixtime": "1773144000",
+        "last_ip": "192.0.2.10",
+        "last_country": "Example City",
+        "application_name": "Telegram Desktop",
+        "application_version": "1.0 demo",
+        "device_model": "Demo Laptop",
+        "platform": "Desktop",
+        "system_version": "Demo OS",
+        "created": "2026-01-01T10:00:00",
+        "created_unixtime": "1767261600"
+      }
+    ]
+  },
+  "web_sessions": {
+    "about": "Fictional web login for the account overview.",
+    "list": [
+      {
+        "last_active": "2026-03-09T18:45:00",
+        "last_active_unixtime": "1773081900",
+        "last_ip": "198.51.100.25",
+        "last_region": "Example Region",
+        "bot_username": "demo_login_bot",
+        "domain_name": "example.invalid",
+        "browser": "Demo Browser",
+        "platform": "Demo OS",
+        "created": "2026-02-20T08:00:00",
+        "created_unixtime": "1771574400"
+      }
+    ]
+  },
+  "other_data": {
+    "about_meta": "Telegram may keep limited account metadata to prevent spam and abuse.",
+    "changes_log": [],
+    "email_about": "No email changes in this demo export.",
+    "help": "Sample data only. This section demonstrates account export details.",
+    "created_stickers": [
+      {
+        "url": "https://t.me/addstickers/DemoCreatedPack"
+      }
+    ],
+    "installed_stickers": [
+      {
+        "url": "https://t.me/addstickers/DemoInstalledPack"
+      }
+    ],
+    "drafts": [
+      {
+        "chat": "user #1000000002",
+        "chat_name": "Jamie Example",
+        "html": "Draft message for screenshot preview."
+      },
+      {
+        "chat": "bot #1000000003",
+        "chat_name": "Demo Helper Bot",
+        "html": "&lt;Check this sample&gt;"
+      }
+    ]
+  },
+  "chats": {
+    "about": "Fictional chats covering each chat category in the viewer.",
+    "list": [
+      {
+        "type": "saved_messages",
+        "id": 1000000001,
+        "messages": [
+          {
+            "id": 1,
+            "type": "message",
+            "date": "2026-03-08T10:00:00",
+            "date_unixtime": "1772964000",
+            "from": "Alex Example",
+            "from_id": "user1000000001",
+            "text": [
+              "Remember to review the demo export."
+            ]
+          },
+          {
+            "id": 2,
+            "type": "message",
+            "date": "2026-03-08T10:05:00",
+            "date_unixtime": "1772964300",
+            "from": "Alex Example",
+            "from_id": "user1000000001",
+            "reply_to_message_id": 1,
+            "text": [
+              "A reply with a ",
+              {
+                "type": "bold",
+                "text": "quoted message"
+              },
+              "."
+            ],
+            "reactions": [
+              {
+                "type": "emoji",
+                "count": 2,
+                "emoji": "👍",
+                "recent": [
+                  {
+                    "from": "Jamie Example",
+                    "from_id": "user1000000002",
+                    "date": "2026-03-08T10:06:00"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "type": "message",
+            "date": "2026-03-08T10:10:00",
+            "date_unixtime": "1772964600",
+            "from": "Alex Example",
+            "from_id": "user1000000001",
+            "photo": "chats/chat_001/photos/demo-photo.svg",
+            "file_name": "demo-photo.svg",
+            "file_size": 2400,
+            "media_type": "photo",
+            "mime_type": "image/svg+xml",
+            "text": ""
+          }
+        ]
+      },
+      {
+        "name": "Demo Helper Bot",
+        "type": "bot_chat",
+        "id": 1000000003,
+        "messages": [
+          {
+            "id": 1,
+            "type": "message",
+            "date": "2026-03-08T11:00:00",
+            "date_unixtime": "1772967600",
+            "from": "Demo Helper Bot",
+            "from_id": "user1000000003",
+            "text": [
+              "Hello! This is a sample bot chat."
+            ],
+            "inline_bot_buttons": [
+              [
+                {
+                  "text": "Example action",
+                  "data": "demo"
+                }
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Jamie Example",
+        "type": "personal_chat",
+        "id": 1000000002,
+        "messages": [
+          {
+            "id": 1,
+            "type": "message",
+            "date": "2026-03-09T09:00:00",
+            "date_unixtime": "1773046800",
+            "from": "Jamie Example",
+            "from_id": "user1000000002",
+            "text": [
+              "Good morning!"
+            ]
+          },
+          {
+            "id": 2,
+            "type": "message",
+            "date": "2026-03-09T09:02:00",
+            "date_unixtime": "1773046920",
+            "from": "Alex Example",
+            "from_id": "user1000000001",
+            "text": [
+              "Morning 🙂"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Demo Updates",
+        "type": "public_channel",
+        "id": 1000000004,
+        "messages": [
+          {
+            "id": 1,
+            "type": "message",
+            "date": "2026-03-07T17:30:00",
+            "date_unixtime": "1772904600",
+            "from": "Demo Updates",
+            "from_id": "channel1000000004",
+            "text": [
+              "A public channel post for the sample."
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Demo Private Channel",
+        "type": "private_channel",
+        "id": 1000000005,
+        "messages": []
+      },
+      {
+        "name": "Demo Community",
+        "type": "public_supergroup",
+        "id": 1000000006,
+        "messages": [
+          {
+            "id": 1,
+            "type": "service",
+            "date": "2026-03-06T16:00:00",
+            "date_unixtime": "1772812800",
+            "actor": "Jamie Example",
+            "action": "join_group_by_link",
+            "text": ""
+          }
+        ]
+      },
+      {
+        "name": "Demo Private Group",
+        "type": "private_supergroup",
+        "id": 1000000007,
+        "messages": []
+      }
+    ]
+  },
+  "left_chats": {
+    "about": "Fictional chats that are no longer active.",
+    "list": [
+      {
+        "name": "Archived Demo Channel",
+        "type": "public_channel",
+        "id": 1000000008,
+        "messages": []
+      },
+      {
+        "name": "Archived Demo Group",
+        "type": "private_supergroup",
+        "id": 1000000009,
+        "messages": [
+          {
+            "id": 1,
+            "type": "service",
+            "date": "2026-01-05T12:00:00",
+            "date_unixtime": "1767614400",
+            "actor": "Alex Example",
+            "action": "leave_group",
+            "text": ""
+          }
+        ]
+      }
+    ]
+  }
+}

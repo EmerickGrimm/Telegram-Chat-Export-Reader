@@ -1,15 +1,15 @@
 import React from 'react';
 import { Send, FolderOpen, Shield } from 'lucide-react';
 
-const EmptyState = ({ onLoadClick, loading, progress }) => {
+const EmptyState = ({ onLoadClick, loading, progress, loadingMessage = 'Loading messages...' }) => {
   if (loading) {
     return (
       <div className="text-center py-20">
         <div className="flex justify-center mb-6">
           <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-500"></div>
         </div>
-        <p className="text-gray-600 font-medium">Loading messages...</p>
-        {progress && (
+        <p className="text-gray-600 font-medium">{loadingMessage}</p>
+        {progress != null && (
           <div className="mt-6 max-w-xs mx-auto">
             <div className="bg-gray-200 rounded-full h-2.5 overflow-hidden">
               <div 
@@ -38,6 +38,7 @@ const EmptyState = ({ onLoadClick, loading, progress }) => {
         <FolderOpen className="w-5 h-5" />
         Load Telegram Export
       </button>
+      <p className="mt-4 text-sm text-gray-500">Whole account history exports currently require a Telegram JSON (.json) export.</p>
       
       <div className="mt-12 pt-8 border-t border-gray-200">
         <div className="inline-flex items-start gap-3 text-left bg-green-50 p-4 rounded-lg max-w-md">

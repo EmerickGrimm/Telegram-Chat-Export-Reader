@@ -1,7 +1,7 @@
 import React from 'react';
 import { Upload, Moon, Sun } from 'lucide-react';
 
-const ChatHeader = ({ chatTitle, isDarkMode, onToggleDarkMode, onLoadClick }) => {
+const ChatHeader = ({ chatTitle, isDarkMode, onToggleDarkMode, onLoadClick, isAccountChat, isAccountExport, accountContext, onBackToAccount }) => {
   return (
     <div className="bg-white border-b border-gray-200 shadow-sm">
       <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
@@ -11,10 +11,11 @@ const ChatHeader = ({ chatTitle, isDarkMode, onToggleDarkMode, onLoadClick }) =>
           </div>
           <div>
             <h1 className="text-lg font-semibold text-gray-900">{chatTitle || 'Chat'}</h1>
-            <p className="text-xs text-gray-500">Exported conversation</p>
+            <p className="max-w-[52vw] truncate text-xs text-gray-500" title={accountContext || undefined}>{accountContext || (isAccountExport ? 'Telegram account export' : 'Exported conversation')}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
+          {isAccountChat && <button onClick={onBackToAccount} className="rounded-full bg-slate-100 px-3 py-2 text-sm font-medium text-slate-800 hover:bg-slate-200">← Account</button>}
           <button
             onClick={onToggleDarkMode}
             className="bg-slate-100 hover:bg-slate-200 text-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 dark:text-slate-100 px-3 py-2 rounded-full font-medium transition flex items-center gap-2 text-sm"
@@ -27,7 +28,7 @@ const ChatHeader = ({ chatTitle, isDarkMode, onToggleDarkMode, onLoadClick }) =>
             className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-full font-medium transition flex items-center gap-2 text-sm"
           >
             <Upload className="w-4 h-4" />
-            Load Chat
+            Upload Export
           </button>
         </div>
       </div>

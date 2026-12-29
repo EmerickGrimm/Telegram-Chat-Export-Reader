@@ -1,64 +1,44 @@
-# Telegram Chat Viewer
+# Telegram Export Viewer
 
-A lightweight React app to view Telegram HTML exports locally, with rich formatting, media browsing, and a Telegram-like UI.
+A local React app for browsing Telegram HTML chat exports, single-chat JSON exports, and Telegram Desktop account exports. All parsing happens in your browser; export data is not uploaded.
 
-> **Note:** This viewer runs entirely in your browser. No data is uploaded or sent anywhere.
+[![Open the app](https://img.shields.io/badge/Open%20App-Live-2563eb?style=for-the-badge)](https://EmerickGrimm.github.io/Telegram-Chat-Export-Reader/)
+[![GitHub stars](https://img.shields.io/github/stars/EmerickGrimm/Telegram-Chat-Export-Reader?style=for-the-badge)](https://github.com/EmerickGrimm/Telegram-Chat-Export-Reader/stargazers)
+[![Usage guide](https://img.shields.io/badge/Read-Usage%20Guide-475569?style=for-the-badge)](./docs/USAGE.md)
+[![License](https://img.shields.io/badge/License-MIT-16a34a?style=for-the-badge)](./LICENSE.MD)
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-Support-ffdd00?style=for-the-badge&logo=buymeacoffee&logoColor=111827)](https://buymeacoffee.com/emerickgrimm)
 
 ## Features
 
-- **Rich Message Rendering** — Renders Telegram exports (`messages.html` / `messages1.html`) with full formatting support (bold, italic, code blocks, spoilers, blockquotes)
-- **Comprehensive Media Handling** — Photos, videos, GIFs, stickers, animations, files, locations, contacts, and voice messages
-- **Global Media Viewer** — Fullscreen media browser with keyboard navigation and counter (X / Y)
-- **Inline Playback** — Round-video playback and Telegram-style audio waveform for voice messages
-- **Quote Preview** — Shows the actual quoted message content when available
-
-![Media Viewer](./screenshots/mediaview.png)
-*Navigate through photos and videos with keyboard shortcuts*
-
-![Voice Messages](./screenshots/atts.png)
-*Play voice messages with the familiar Telegram waveform interface*
+- **HTML and JSON chats** — Read message text, formatting, replies, service messages, and local media.
+- **Account exports** — Browse profile information, profile pictures and music, contacts, sessions, other data, chats, and left chats.
+- **Contacts** — Phone numbers are normalized for display and copying. Export all contacts to CSV.
+- **Message details** — View reactions and notices for exported data that is not interactive or fully rendered.
+- **Media** — Browse photos, videos, GIFs, stickers, files, locations, contacts, and voice messages.
+- **Themes** — Switch between light and dark mode.
 
 ## Quick Start
 
-**1. Install dependencies**
-
-```powershell
+```sh
 npm install
-```
-
-**2. Start the dev server**
-
-```powershell
 npm run dev
 ```
 
-Open the local server URL printed by Vite (usually `http://localhost:3000`) in your browser.
+Open the local URL printed by Vite.
 
-## How to Use
+## Open an Export
 
-1. **Export your chat** from Telegram Desktop — Chat → More → Export Chat History, Format: HTML → Export
-2. **Place the exported folder** somewhere accessible on your computer
-3. **Open the app** and choose the exported folder (reads `messages.html` and associated media files)
-4. **Browse your messages** with full formatting and media support
-5. **Click media thumbnails** to open the global viewer
-6. **Navigate media** using left/right arrow keys or on-screen chevrons
-7. **Play voice messages** inline with the Telegram-style waveform UI
+1. In Telegram Desktop, export a chat as HTML or JSON, or export account data as JSON.
+2. Keep the export folder structure intact, including media files.
+3. In the app, choose **Upload Export** and select the exported folder.
+4. For account exports, browse the sections. Open a chat to load and view its full conversation.
 
-## Developer Notes
 
-- Built with **React + Vite**, **Tailwind CSS**, and **highlight.js** for syntax highlighting
-- Parser logic lives in `src/utils/parser.js` and returns message objects used by the renderer
-- If you encounter dev-server errors, try removing `node_modules` and re-running `npm install`
+## Documentation
 
-## TODO
+- [Usage guide](./docs/USAGE.md)
+- [Parser notes](./docs/PARSER.md)
 
-- [ ] Search through chat history by message content, sender, or date
-- [ ] Enhanced filtering options
-- [x] ~~Dark/light theme toggle~~
-
-## Contributing
-
-PRs are welcome! Please follow the existing code style and run the dev server locally to test changes before submitting.
 
 ## License
 

@@ -23,18 +23,27 @@ const renderJsonText = value => {
   }).join('');
 };
 
-export const parseJsonExport = async (data, files) => {
+export const parseJsonExport = async (data, files, onProgress) => {
   const basePath = files.find(file => file.webkitRelativePath)?.webkitRelativePath?.split('/')[0] || '';
   const resolvePath = path => path ? findFileInFolder(files, basePath ? `${basePath}/${path}` : path) : null;
-  const messages = await Promise.all((data.messages || []).map(async (source, index) => {
+  const sources = data.messages || [];
+  const messages = [];
+  const BATCH_SIZE = 50;
+  if (sources.length === 0) onProgress?.(100);
+  for (let start = 0; start < sources.length; start += BATCH_SIZE) {
+    const batch = sources.slice(start, start + BATCH_SIZE);
+    const parsedBatch = await Promise.all(batch.map(async (source, offset) => {
+      const index = start + offset;
+      try {
     const text = Array.isArray(source.text)
       ? source.text.map(part => typeof part === 'string' ? part : part?.text || '').join('')
       : String(source.text || '');
-    const sender = source.from || source.actor || '';
+    const sender = String(source.from || source.actor || '');
     const time = source.date ? new Date(source.date).toLocaleString() : '';
     if (source.type === 'service') {
       const actionText = source.action ? source.action.replace(/_/g, ' ') : '';
-      return { id: `message${source.id ?? index}`, type: 'service', text: [sender, actionText].filter(Boolean).join(' ') || text };
+      const details = [source.title, source.gift_text, source.cost && `${source.cost} stars`, source.stars && `${source.stars} stars`, source.days && `${source.days} days`].filter(Boolean);
+      return { id: `message${source.id ?? index}`, type: 'service', text: [sender, actionText, ...details].filter(Boolean).join(' ') || text || 'Service message details are unavailable in this export.', reactions: Array.isArray(source.reactions) ? source.reactions : [] };
     }
 
     const media = [];
@@ -70,25 +79,86 @@ export const parseJsonExport = async (data, files) => {
           else if (source.file) media.push({ type: 'file', url, title: source.file_name || source.file.split('/').pop(), size: source.file_size ? `${Math.round(source.file_size / 1024)} KB` : '' });
       }
     }
+    if (mainFile && !url) {
+      media.push({
+        type: 'unavailable',
+        title: source.file_name || String(mainFile).split('/').pop() || 'Attachment',
+        detail: 'The attachment file is not available in the selected export.'
+      });
+    }
+
+    const notices = [];
+    if (source.inline_bot_buttons) notices.push('Interactive bot buttons are present in the export but are not available here.');
+    if (source.live_location_period_seconds) notices.push('This message includes live location data that is not displayed.');
+    if (source.media_spoiler) notices.push('This attachment was marked as a spoiler in the export.');
+    if (source.via_bot) notices.push(`Sent via ${source.via_bot}.`);
 
     const replyTo = source.reply_to_message_id ? {
       text: `Reply to message ${source.reply_to_message_id}`,
       isAnotherChat: Boolean(source.reply_to_peer_id),
       messageId: Number(source.reply_to_message_id)
     } : null;
+    const displayText = text.trim() || (!media.length ? (source.media_type
+      ? `${String(source.media_type).replace(/_/g, ' ')} content is not available in this viewer.`
+      : notices.length ? 'This message has exported details that are not displayed inline.'
+        : 'Message content is unavailable in this export.') : '');
     return {
       id: `message${source.id ?? index}`, type: 'message', from: sender, time,
-      text, formattedHTML: renderJsonText(source.text), replyTo, media,
+      text: displayText, formattedHTML: renderJsonText(source.text), replyTo, media, notices, reactions: Array.isArray(source.reactions) ? source.reactions : [],
       initials: sender.split(/\s+/).map(word => word[0] || '').slice(0, 2).join('').toUpperCase(), userpicClass: 'userpic1',
-      forwardedFrom: source.forwarded_from || ''
+      forwardedFrom: source.forwarded_from || '',
+      editedTime: source.edited ? new Date(source.edited).toLocaleString() : ''
     };
-  }));
+      } catch (error) {
+        console.warn(`Could not parse exported message ${source?.id ?? index}; keeping a placeholder.`, error);
+        return { id: `message${source?.id ?? index}`, type: 'service', text: 'This exported message could not be displayed.' };
+      }
+    }));
+    messages.push(...parsedBatch);
+    onProgress?.(Math.round((messages.length / sources.length) * 100));
+    if (start + BATCH_SIZE < sources.length) await new Promise(resolve => setTimeout(resolve, 0));
+  }
   const byId = new Map(messages.map(message => [message.id.replace('message', ''), message]));
   return {
     title: data.name || 'Chat',
     messages: messages.map(message => message.replyTo && !message.replyTo.isAnotherChat && byId.has(String(message.replyTo.messageId))
       ? { ...message, replyTo: { ...message.replyTo, quotedMessage: byId.get(String(message.replyTo.messageId)) } }
       : message)
+  };
+};
+
+export const parseAccountExport = async (data, files) => {
+  const chats = (data.chats?.list || []).map((chat, index) => ({
+    ...chat,
+    key: `${chat.type || 'chat'}-${chat.id ?? index}`,
+    name: chat.name || (chat.type === 'saved_messages' ? 'Saved Messages' : 'Chat'),
+    messages: chat.messages || []
+  }));
+  const leftChats = (data.left_chats?.list || []).map((chat, index) => ({
+    ...chat,
+    key: `left-${chat.id ?? index}`,
+    name: chat.name || 'Chat',
+    messages: chat.messages || []
+  }));
+  const basePath = files.find(file => file.webkitRelativePath)?.webkitRelativePath?.split('/')[0] || '';
+  const resolvePath = path => path ? findFileInFolder(files, basePath ? `${basePath}/${path}` : path) : null;
+  const profilePictures = await Promise.all((data.profile_pictures || []).map(async picture => ({
+    ...picture,
+    photo_url: await resolvePath(picture.photo)
+  })));
+  const profileMusic = await Promise.all((data.profile_music || []).map(async track => ({
+    ...track,
+    media_url: await resolvePath(track.file)
+  })));
+  const person = data.personal_information || {};
+  return {
+    account: data,
+    files,
+    profilePictures,
+    profileMusic,
+    chats,
+    leftChats,
+    name: [person.first_name, person.last_name].filter(Boolean).join(' ') || person.username || 'Telegram Account'
   };
 };
 
