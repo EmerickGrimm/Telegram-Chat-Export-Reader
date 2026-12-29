@@ -15,13 +15,11 @@ The app reads files locally in the browser. Keep the export folder structure int
 3. For a chat export, the conversation opens in the message viewer.
 4. For an account export, choose a section from the account navigation. Open a chat to parse its full conversation; large chats show a progress bar while loading.
 
-To load the fictional screenshot sample, choose the repository’s `NEW` folder. `NEW/SAMPLE.json` and its SVG assets contain dummy data only.
-
 ## Account sections
 
 - **Contacts:** phone numbers are normalized in the table (including converting a leading `00` to `+`); click a phone number to copy it. Use **Export CSV** to download the full contact list.
 - **Frequent contacts:** click the Rating column header to toggle ascending or descending order.
-- **Telegram Wrapped:** use the button in the account export header to open the share card. It summarizes age based on the oldest exported message, first message date, total chats, sticker packs, and contacts. Choose whether top chats appear in the image, then save the PNG or copy it to the clipboard. The card includes a link to the app.
+- **Telegram Wrapped:** use the button in the account export header to open the share card. It summarizes age based on the oldest exported message, the first recorded message and its chat, total chats and messages, sticker packs, and contacts. Top chat names are visible by default; click a name to mask or reveal it. Save the PNG or copy it to the clipboard. The card includes a link to the app.
 - **Chats / Left chats:** expand a chat type group and click a row to open it. Saved Messages is shown as a standalone row.
 - **Other data:** sticker-pack entries link to Telegram; drafts and changes are displayed as readable cards or records.
 - **Profile pictures / music:** local images display in the account view; included audio files can be played inline.
