@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Download } from 'lucide-react';
+import { Download, Sparkles, Copy, X } from 'lucide-react';
 
 const sections = [
   ['personal_information', 'Personal information'], ['profile_pictures', 'Profile pictures'], ['stories', 'Stories'],
@@ -148,8 +148,238 @@ function ChatGroups({ chats, onOpenChat, source }) {
   })}</div>;
 }
 
+const appUrl = 'https://EmerickGrimm.github.io/Telegram-Chat-Export-Reader/';
+const firstMessagePreview = message => {
+  const value = message?.text;
+  const text = Array.isArray(value)
+    ? value.map(part => typeof part === 'string' ? part : part?.text || '').join('')
+    : typeof value === 'string' ? value : '';
+  const preview = text.trim() || (message?.media_type ? `${label(message.media_type)} message` : message?.file_name || 'A message with no text');
+  return preview.length > 240 ? `${preview.slice(0, 237)}…` : preview;
+};
+
+const drawWrappedPng = async ({ name, username, stats, topChats, maskedChatKeys, avatarUrl }) => {
+  const width = 1200;
+  const height = topChats.length ? 1540 : 1120;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Canvas is unavailable.');
+  const background = context.createLinearGradient(0, 0, width, height);
+  background.addColorStop(0, '#312e81');
+  background.addColorStop(0.52, '#1d4ed8');
+  background.addColorStop(1, '#0891b2');
+  context.fillStyle = background;
+  context.fillRect(0, 0, width, height);
+  const card = (x, y, w, h, color = 'rgba(255,255,255,.13)') => {
+    context.fillStyle = color;
+    context.beginPath();
+    context.roundRect(x, y, w, h, 22);
+    context.fill();
+  };
+  const write = (value, x, y, size, color = '#ffffff', weight = 500) => {
+    context.fillStyle = color;
+    context.font = `${weight} ${size}px Arial, sans-serif`;
+    context.fillText(String(value), x, y, width - x - 70);
+  };
+  write('TELEGRAM WRAPPED', 70, 100, 25, '#bfdbfe', 700);
+  write(name, 70, 180, 56, '#ffffff', 700);
+  write(username || 'Account history summary', 70, 225, 25, '#dbeafe', 500);
+  if (avatarUrl) {
+    try {
+      const avatar = await new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = reject;
+        image.src = avatarUrl;
+      });
+      context.save();
+      context.beginPath();
+      context.arc(1050, 155, 78, 0, Math.PI * 2);
+      context.clip();
+      context.drawImage(avatar, 972, 77, 156, 156);
+      context.restore();
+    } catch { /* The rest of the share image is still useful if a photo cannot load. */ }
+  }
+  const statsCards = [
+    ['ACCOUNT AGE', stats.accountAge], ['FIRST RECORDED MESSAGE', stats.firstMessage],
+    ['TOTAL CHATS', stats.chatCount.toLocaleString()], ['TOTAL MESSAGES IN RECORD', stats.messageCount.toLocaleString()],
+    ['STICKER PACKS', stats.stickerCount.toLocaleString()],
+    ['CONTACTS', stats.contactCount.toLocaleString()]
+  ];
+  statsCards.forEach(([title, value], index) => {
+    const column = index % 2;
+    const row = Math.floor(index / 2);
+    const x = 70 + column * 545;
+    const y = 285 + row * 150;
+    card(x, y, 500, 120);
+    write(title, x + 24, y + 42, 17, '#bfdbfe', 700);
+    write(value, x + 24, y + 86, 31, '#ffffff', 700);
+  });
+  card(70, 720, 1045, 145);
+  write('FIRST RECORDED MESSAGE', 95, 755, 17, '#bfdbfe', 700);
+  write(`To ${stats.firstMessageTo}`, 95, 787, 17, '#dbeafe', 600);
+  const previewWords = String(stats.firstMessageText || 'No message text in the export.').split(/\s+/);
+  const previewLines = [];
+  let previewLine = '';
+  context.font = '500 22px Arial, sans-serif';
+  previewWords.forEach(word => {
+    const candidate = previewLine ? `${previewLine} ${word}` : word;
+    if (context.measureText(candidate).width > 970 && previewLine) {
+      previewLines.push(previewLine);
+      previewLine = word;
+    } else previewLine = candidate;
+  });
+  if (previewLine) previewLines.push(previewLine);
+  write(previewLines.slice(0, 2).join(' ').slice(0, 150), 95, 824, 21, '#ffffff', 500);
+  write(stats.firstMessage, 95, 850, 14, '#dbeafe', 500);
+  let footerY = 905;
+  if (topChats.length) {
+    card(70, 875, 1045, 360, 'rgba(15,23,42,.22)');
+    write('TOP CHATS BY MESSAGE COUNT', 100, 925, 19, '#bfdbfe', 700);
+    topChats.slice(0, 5).forEach((chat, index) => {
+      const y = 985 + index * 52;
+      write(`${index + 1}.`, 105, y, 23, '#bfdbfe', 600);
+      if (!maskedChatKeys.has(chat.key)) write(chat.name || 'Unnamed chat', 140, y, 23, '#ffffff', 600);
+      else {
+        const markerWidth = Math.min(560, Math.max(150, (chat.name || 'Unnamed chat').length * 13));
+        context.strokeStyle = '#09090b';
+        context.lineCap = 'round';
+        context.lineWidth = 12;
+        for (let streak = 0; streak < 3; streak++) {
+          context.beginPath();
+          context.moveTo(143, y - 7 + streak * 3);
+          context.lineTo(143 + markerWidth, y - 10 + streak * 3);
+          context.stroke();
+        }
+      }
+      context.textAlign = 'right';
+      context.fillStyle = '#dbeafe';
+      context.font = '500 20px Arial, sans-serif';
+      context.fillText(`${chat.messages.length.toLocaleString()} messages`, 1080, y);
+      context.textAlign = 'left';
+    });
+    footerY = 1310;
+  }
+  context.fillStyle = '#dbeafe';
+  context.font = '500 20px Arial, sans-serif';
+  context.fillText('Made with Telegram Export Viewer', 70, footerY);
+  context.fillStyle = '#ffffff';
+  context.font = '700 22px Arial, sans-serif';
+  context.fillText(appUrl, 70, footerY + 36, 1050);
+  return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Could not create the PNG image.')), 'image/png'));
+};
+
+function TelegramWrapped({ account, chats, leftChats, profilePictures, open, onClose }) {
+  const [maskedChatKeys, setMaskedChatKeys] = useState(() => new Set());
+  const [imageBusy, setImageBusy] = useState(false);
+  const [imageStatus, setImageStatus] = useState('');
+  const { stats, topChats, latestProfile } = useMemo(() => {
+    if (!open) return { stats: { accountAge: '—', firstMessage: '—', firstMessageText: 'No messages in the export.', chatCount: 0, messageCount: 0, stickerCount: 0, contactCount: 0 }, topChats: [], latestProfile: null };
+    const allChats = [...chats, ...leftChats];
+    let firstMessage = null;
+    for (const chat of allChats) for (const message of chat.messages || []) {
+      const timestamp = message.date ? new Date(message.date).getTime() : Number(message.date_unixtime) * 1000;
+      if (Number.isFinite(timestamp) && (!firstMessage || timestamp < firstMessage.timestamp)) firstMessage = {
+        timestamp,
+        text: firstMessagePreview(message),
+        from: message.from || message.actor || 'Unknown sender',
+        to: chat.name || 'Unnamed chat'
+      };
+    }
+    const firstDate = firstMessage ? new Date(firstMessage.timestamp) : null;
+    let accountAge = '—';
+    if (firstDate) {
+      const now = new Date();
+      let months = (now.getFullYear() - firstDate.getFullYear()) * 12 + now.getMonth() - firstDate.getMonth();
+      if (now.getDate() < firstDate.getDate()) months -= 1;
+      months = Math.max(0, months);
+      const years = Math.floor(months / 12);
+      accountAge = years ? `${years}y ${months % 12}m` : `${months} months`;
+    }
+    const stickerUrls = new Set([
+      ...(account.other_data?.created_stickers || []), ...(account.other_data?.installed_stickers || [])
+    ].map(pack => typeof pack === 'string' ? pack : pack?.url).filter(Boolean));
+    const top = [...allChats].filter(chat => (chat.messages?.length || 0) > 0)
+      .sort((a, b) => b.messages.length - a.messages.length).slice(0, 5);
+    const datedProfiles = [...profilePictures].sort((a, b) => {
+      const dateValue = picture => Number(picture.date_unixtime) || new Date(picture.date || 0).getTime() / 1000;
+      return dateValue(b) - dateValue(a);
+    });
+    return {
+      stats: {
+        accountAge,
+        firstMessage: firstDate ? firstDate.toLocaleDateString() : '—',
+        firstMessageText: firstMessage?.text || 'No messages in the export.',
+        firstMessageFrom: firstMessage?.from || '—',
+        firstMessageTo: firstMessage?.to || '—',
+        firstMessageDate: firstDate,
+        chatCount: allChats.length,
+        messageCount: allChats.reduce((total, chat) => total + (chat.messages?.length || 0), 0),
+        stickerCount: stickerUrls.size,
+        contactCount: account.contacts?.list?.length || 0
+      },
+      topChats: top,
+      latestProfile: datedProfiles.find(picture => picture.photo_url) || null
+    };
+  }, [open, account, chats, leftChats, profilePictures]);
+  const person = account.personal_information || {};
+  const name = [person.first_name, person.last_name].filter(Boolean).join(' ') || person.username || 'Telegram account';
+  const avatarUrl = latestProfile?.photo_url || '';
+  const statCards = [['Account age', stats.accountAge], ['First recorded message', stats.firstMessage], ['Total chats', stats.chatCount.toLocaleString()], ['Total messages in record', stats.messageCount.toLocaleString()], ['Sticker packs', stats.stickerCount.toLocaleString()], ['Contacts', stats.contactCount.toLocaleString()]];
+  const toggleChatReveal = key => setMaskedChatKeys(current => {
+    const next = new Set(current);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    return next;
+  });
+
+  const handleImageAction = async action => {
+    setImageBusy(true);
+    setImageStatus('Preparing image…');
+    try {
+      const blob = await drawWrappedPng({ name, username: person.username, stats, topChats, maskedChatKeys, avatarUrl });
+      if (action === 'copy') {
+        if (!navigator.clipboard?.write || !window.ClipboardItem) throw new Error('Image clipboard is not supported in this browser. Use Save image instead.');
+        await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })]);
+        setImageStatus('Image copied to clipboard.');
+      } else {
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = 'telegram-wrapped.png';
+        anchor.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setImageStatus('PNG saved.');
+      }
+    } catch (error) {
+      setImageStatus(error.message || 'Could not create the image.');
+    } finally {
+      setImageBusy(false);
+    }
+  };
+
+  if (!open) return null;
+  return <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-3 backdrop-blur-sm" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
+    <section role="dialog" aria-modal="true" aria-labelledby="wrapped-title" className="max-h-[94vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl dark:bg-slate-900 sm:p-6">
+      <header className="mb-4 flex items-start justify-between gap-4"><div><h2 id="wrapped-title" className="text-xl font-bold text-gray-900 dark:text-slate-100">Telegram Wrapped</h2><p className="mt-1 text-sm text-gray-500 dark:text-slate-400">A shareable snapshot of this export’s account history.</p></div><button onClick={onClose} aria-label="Close Telegram Wrapped" className="rounded-full p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-slate-800"><X className="h-5 w-5" /></button></header>
+      <div className="overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500 p-5 text-white shadow-lg sm:p-7">
+        <div className="flex items-center justify-between gap-4"><div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-100">Your Telegram Wrapped</p><h3 className="mt-2 truncate text-2xl font-bold sm:text-3xl">{name}</h3><p className="mt-1 text-sm text-blue-100">{person.username || 'Account history summary'}</p></div>{avatarUrl ? <img src={avatarUrl} alt="Latest Telegram profile picture" className="h-16 w-16 shrink-0 rounded-full border-2 border-white/70 object-cover sm:h-20 sm:w-20" /> : <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 border-white/50 bg-white/15 text-2xl font-bold sm:h-20 sm:w-20">{name.charAt(0).toUpperCase()}</div>}</div>
+        <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3">{statCards.map(([title, value]) => <div key={title} className="rounded-xl border border-white/15 bg-white/10 p-3"><p className="text-[11px] font-medium text-blue-100">{title}</p><p className="mt-1 text-xl font-bold sm:text-2xl">{value}</p>{title === 'Account age' && <p className="mt-1 text-[10px] text-blue-100">From oldest exported message</p>}</div>)}</div>
+        <div className="mt-4 rounded-xl border border-white/15 bg-slate-950/15 p-3"><div className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-blue-100">First recorded message · {stats.firstMessage}</div><p className="mb-1 text-xs text-blue-100">To {stats.firstMessageTo}</p><p className="break-words text-sm text-white">{stats.firstMessageText}</p></div>
+        {topChats.length > 0 && <div className="mt-3 rounded-xl border border-white/15 bg-slate-950/15 p-3"><div className="mb-2 text-xs font-semibold uppercase tracking-wide text-blue-100">Top chats by message count</div><ol className="space-y-1.5">{topChats.map((chat, index) => { const masked = maskedChatKeys.has(chat.key); const chatName = chat.name || 'Unnamed chat'; return <li key={chat.key} className="flex items-center justify-between gap-3 text-sm"><button type="button" onClick={() => toggleChatReveal(chat.key)} aria-pressed={!masked} aria-label={`${masked ? 'Reveal' : 'Hide'} ${chatName}`} className={`min-w-0 truncate rounded px-1 text-left transition ${masked ? 'bg-slate-950 px-2 font-mono tracking-widest text-slate-950 shadow-inner hover:bg-black' : 'text-white hover:bg-white/10'}`} title={masked ? 'Click to reveal this chat name' : 'Click to redact this chat name'}><span className="mr-2 text-blue-100">{index + 1}.</span>{masked ? <><span aria-hidden="true">████████</span><span className="sr-only">{chatName}, redacted</span></> : chatName}</button><span className="shrink-0 text-blue-100">{chat.messages.length.toLocaleString()}</span></li>; })}</ol></div>}
+        <a href={appUrl} target="_blank" rel="noreferrer" className="mt-4 inline-block text-xs font-semibold text-white underline decoration-white/60 underline-offset-4">Made with Telegram Export Viewer</a>
+      </div>
+      <div className="mt-4 flex flex-wrap items-center justify-end gap-3"><div className="flex gap-2"><button disabled={imageBusy} onClick={() => handleImageAction('copy')} className="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"><Copy className="h-4 w-4" />Copy image</button><button disabled={imageBusy} onClick={() => handleImageAction('save')} className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"><Download className="h-4 w-4" />Save image</button></div></div>
+      {imageStatus && <p role="status" className="mt-2 text-sm text-gray-500 dark:text-slate-400">{imageStatus}</p>}
+    </section>
+  </div>;
+}
+
 export default function AccountView({ account, profilePictures = [], profileMusic = [], chats, leftChats, onOpenChat }) {
   const [active, setActive] = useState('personal_information');
+  const [showWrapped, setShowWrapped] = useState(false);
   const [ratingDescending, setRatingDescending] = useState(true);
   const data = account[active];
   const rows = useMemo(() => {
@@ -185,7 +415,7 @@ export default function AccountView({ account, profilePictures = [], profileMusi
   const isChatSection = active === 'chats' || active === 'left_chats';
 
   return <div className="flex-1 min-h-0 overflow-y-auto bg-gray-50 text-gray-900 dark:text-slate-100"><div className="max-w-6xl mx-auto p-4 md:p-6">
-    <div className="mb-5"><h2 className="text-2xl font-bold text-gray-900">Account export</h2><p className="mt-1 text-sm text-gray-500">{chats.length} chats · {leftChats.length} left chats · {account.personal_information?.username || ''}</p></div>
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-2xl font-bold text-gray-900">Account export</h2><p className="mt-1 text-sm text-gray-500">{chats.length} chats · {leftChats.length} left chats · {account.personal_information?.username || ''}</p></div><button onClick={() => setShowWrapped(true)} className="inline-flex items-center gap-2 rounded-full bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2"><Sparkles className="h-4 w-4" />View Telegram Wrapped</button></div>
     {account.about && <div className="mb-5 rounded-2xl bg-white p-4 text-sm text-gray-600 shadow-sm dark:bg-slate-900 dark:text-slate-300"><h3 className="mb-1 font-semibold text-gray-800 dark:text-slate-100">About this export</h3><p className="whitespace-pre-wrap">{telegramVoice(account.about)}</p></div>}
     <div className="grid gap-5 md:grid-cols-[210px_1fr]">
       <nav className="flex gap-2 overflow-x-auto md:block md:space-y-1">{sections.map(([key, title]) => <button key={key} onClick={() => setActive(key)} className={`whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm md:block md:w-full ${active === key ? 'bg-blue-100 text-blue-800 font-semibold' : 'text-gray-600 hover:bg-white'}`}>{title}{key === 'chats' ? ` (${chats.length})` : key === 'left_chats' ? ` (${leftChats.length})` : ''}</button>)}</nav>
@@ -199,5 +429,5 @@ export default function AccountView({ account, profilePictures = [], profileMusi
           : <Records rows={rows || []} />}
       </section>
     </div>
-  </div></div>;
+  </div><TelegramWrapped open={showWrapped} account={account} chats={chats} leftChats={leftChats} profilePictures={profilePictures} onClose={() => setShowWrapped(false)} /></div>;
 }

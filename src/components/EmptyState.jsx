@@ -38,7 +38,15 @@ const EmptyState = ({ onLoadClick, loading, progress, loadingMessage = 'Loading 
         <FolderOpen className="w-5 h-5" />
         Load Telegram Export
       </button>
-      <p className="mt-4 text-sm text-gray-500">Whole account history exports currently require a Telegram JSON (.json) export.</p>
+      <section aria-labelledby="account-export-help" className="mx-auto mt-8 max-w-xl rounded-2xl border border-blue-100 bg-white p-5 text-left shadow-sm dark:border-slate-700 dark:bg-slate-900">
+        <h3 id="account-export-help" className="font-semibold text-gray-900 dark:text-slate-100">How to export your whole account history</h3>
+        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-gray-600 dark:text-slate-300">
+          <li>Open Telegram Desktop and go to <span className="font-medium text-gray-800 dark:text-slate-100">Settings → Advanced → Export Telegram data</span>.</li>
+          <li>Choose the chats and other data to include, then set the export format to <span className="font-medium text-gray-800 dark:text-slate-100">JSON</span>.</li>
+          <li>Start the export. When it finishes, click <span className="font-medium text-gray-800 dark:text-slate-100">Load Telegram Export</span> and select the export folder.</li>
+        </ol>
+        <p className="mt-3 text-xs text-gray-500 dark:text-slate-400">Whole account history exports currently support JSON (.json) only.</p>
+      </section>
       
       <div className="mt-12 pt-8 border-t border-gray-200">
         <div className="inline-flex items-start gap-3 text-left bg-green-50 p-4 rounded-lg max-w-md">

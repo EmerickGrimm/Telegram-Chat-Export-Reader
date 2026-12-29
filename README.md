@@ -12,6 +12,9 @@ A local React app for browsing Telegram HTML chat exports, single-chat JSON expo
 
 - **HTML and JSON chats** — Read message text, formatting, replies, service messages, and local media.
 - **Account exports** — Browse profile information, profile pictures and music, contacts, sessions, other data, chats, and left chats.
+- **Telegram Wrapped** — Open a shareable account summary with account-history age, first recorded message, chat and message totals, sticker-pack and contact counts, and top chats. Save the card as PNG or copy it to the clipboard.
+
+  ![Telegram Wrapped account summary](screenshots/wrapped_screenshot.png)
 - **Contacts** — Phone numbers are normalized for display and copying. Export all contacts to CSV.
 - **Message details** — View reactions and notices for exported data that is not interactive or fully rendered.
 - **Media** — Browse photos, videos, GIFs, stickers, files, locations, contacts, and voice messages.
